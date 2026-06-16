@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>نظم التشغيل ٢ — Linux</title>
+    <title>نظم التشغيل 2 نظري — Linux</title>
     <style>
       @import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&display=swap");
 
@@ -725,7 +725,7 @@
     <div id="progress-bar"></div>
 
     <nav>
-      <div class="nav-logo">🐧 <span>نظم التشغيل</span> ٢</div>
+      <div class="nav-logo">🐧 <span>نظم التشغيل</span> 2 نظري</div>
       <ul class="nav-links">
         <li><a href="#modules">المحاضرات</a></li>
         <li><a href="#commands">الأوامر</a></li>
@@ -739,7 +739,7 @@
       <div class="terminal-badge">
         <span class="dot r"></span><span class="dot y"></span
         ><span class="dot g"></span>
-        مادة نظم التشغيل ٢
+        مادة نظم التشغيل 2 نظري
       </div>
       <h1>تعلّم <em>Linux</em><br />من الصفر</h1>
       <p>
@@ -807,7 +807,7 @@
 
         <div class="modules-grid reveal">
           <a class="module-card" onclick="openLesson(1)" href="#lesson-area">
-            <div class="module-num">م ٠١</div>
+            <div class="module-num">المحاضرة الأولى</div>
             <div class="module-title">مقدمة في Linux</div>
             <div class="module-desc">
               مكونات نظام Linux الثلاثة، وظائف الـ Kernel، تسجيل الدخول، وإدارة
@@ -819,7 +819,7 @@
             </div>
           </a>
           <a class="module-card" onclick="openLesson(2)" href="#lesson-area">
-            <div class="module-num">م ٠٢</div>
+            <div class="module-num">المحاضرة الثانية</div>
             <div class="module-title">التنقل وإدارة الملفات</div>
             <div class="module-desc">
               أوامر cd وmkdir وrmdir وcat، المسار المطلق والنسبي، إنشاء وحذف
@@ -831,7 +831,7 @@
             </div>
           </a>
           <a class="module-card" onclick="openLesson(3)" href="#lesson-area">
-            <div class="module-num">م ٠٣</div>
+            <div class="module-num">المحاضرة الثالثة</div>
             <div class="module-title">Redirection والـ Pipeline</div>
             <div class="module-desc">
               إعادة توجيه المدخلات والمخرجات، ربط الأوامر، أمر tee، نسخ ونقل
@@ -844,7 +844,7 @@
             </div>
           </a>
           <a class="module-card" onclick="openLesson(4)" href="#lesson-area">
-            <div class="module-num">م ٠٤</div>
+            <div class="module-num">المحاضرة الرابعة</div>
             <div class="module-title">الصلاحيات وكلمة المرور</div>
             <div class="module-desc">
               نظام chmod بالرموز والأرقام، umask، تصنيفات المستخدمين، تغيير كلمة
@@ -856,7 +856,7 @@
             </div>
           </a>
           <a class="module-card" onclick="openLesson(5)" href="#lesson-area">
-            <div class="module-num">م ٠٥</div>
+            <div class="module-num">المحاضرة الخامسة</div>
             <div class="module-title">أوامر متقدمة</div>
             <div class="module-desc">
               الأمر more لعرض الملفات، الفلترة، أوامر wc، البحث في الملفات، الـ
@@ -868,7 +868,7 @@
             </div>
           </a>
           <a class="module-card" onclick="openLesson(6)" href="#lesson-area">
-            <div class="module-num">م ٠٦</div>
+            <div class="module-num">المحاضرة السادسة</div>
             <div class="module-title">ملفات النظام</div>
             <div class="module-desc">
               ملف /etc/passwd وبنيته، ملف /etc/shadow وحقوله، إدارة حسابات
@@ -880,7 +880,7 @@
             </div>
           </a>
           <a class="module-card" onclick="openLesson(7)" href="#lesson-area">
-            <div class="module-num">م ٠٧</div>
+            <div class="module-num">المحاضرة السابعة</div>
             <div class="module-title">إدارة المجموعات</div>
             <div class="module-desc">
               ملف /etc/group، إضافة وتعديل المجموعات، ربط المستخدمين بالمجموعات
@@ -1322,7 +1322,7 @@
                   <span class="comment"># إرسال محتوى ملف بالبريد</span>
                 </div>
                 <div>
-                  <span class="cmd">mail</span> ali <
+                  <span class="cmd">mail</span> ali
                   <span class="arg">message.txt</span>
                 </div>
                 <br />
@@ -2077,10 +2077,8 @@
     </section>
 
     <footer>
-      <p>نظم التشغيل ٢ — <strong>Linux</strong> — موقع تعليمي تفاعلي</p>
-      <p style="margin-top: 0.5rem; color: var(--text-muted)">
-        يغطي المحاضرات م١ → م٧
-      </p>
+      <p>نظم التشغيل 2 نظري — <strong>Linux</strong> — موقع تعليمي تفاعلي</p>
+      <h2>Designed by Hamza Omar</h2>
     </footer>
 
     <script>
@@ -2168,7 +2166,7 @@
         },
         {
           q: "ما معنى الصلاحية 755؟",
-          opts: ["rwxr-xr-x", "rw-r-xr-x", "rwxrwxr-x", "r-xr-xr-x"],
+          opts: ["wxr-xr-x", "rw-r-xr-x", "rwxrwxr-x", "r-xr-xr-x"],
           ans: 0,
         },
         {
