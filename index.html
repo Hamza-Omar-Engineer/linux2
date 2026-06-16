@@ -1,0 +1,2289 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نظم التشغيل ٢ — Linux</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;900&family=Fira+Code:wght@400;600&display=swap");
+
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface2: #1c2128;
+        --border: #30363d;
+        --green: #39d353;
+        --green-dim: #1a4a2e;
+        --cyan: #58a6ff;
+        --cyan-dim: #0d2340;
+        --yellow: #e3b341;
+        --red: #f85149;
+        --purple: #bc8cff;
+        --text: #e6edf3;
+        --text-dim: #8b949e;
+        --text-muted: #484f58;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "Tajawal", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.7;
+        overflow-x: hidden;
+      }
+
+      /* NAV */
+      nav {
+        position: fixed;
+        top: 0;
+        right: 0;
+        left: 0;
+        z-index: 100;
+        background: rgba(13, 17, 23, 0.92);
+        backdrop-filter: blur(12px);
+        border-bottom: 1px solid var(--border);
+        padding: 0 2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+        height: 56px;
+      }
+      .nav-logo {
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--green);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        white-space: nowrap;
+      }
+      .nav-logo span {
+        color: var(--text-dim);
+        font-weight: 300;
+      }
+      .nav-links {
+        display: flex;
+        gap: 0.25rem;
+        list-style: none;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .nav-links a {
+        display: block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 6px;
+        color: var(--text-dim);
+        text-decoration: none;
+        font-size: 0.85rem;
+        white-space: nowrap;
+        transition:
+          color 0.2s,
+          background 0.2s;
+      }
+      .nav-links a:hover {
+        color: var(--text);
+        background: var(--surface2);
+      }
+
+      /* HERO */
+      .hero {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 7rem 2rem 4rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse 80% 60% at 50% 40%,
+          rgba(57, 211, 83, 0.08) 0%,
+          transparent 70%
+        );
+        pointer-events: none;
+      }
+      .terminal-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 0.35rem 1rem;
+        font-size: 0.8rem;
+        color: var(--text-dim);
+        margin-bottom: 2rem;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+      }
+      .dot.g {
+        background: var(--green);
+      }
+      .dot.y {
+        background: var(--yellow);
+      }
+      .dot.r {
+        background: var(--red);
+      }
+      .hero h1 {
+        font-size: clamp(2.5rem, 7vw, 5rem);
+        font-weight: 900;
+        line-height: 1.1;
+        margin-bottom: 1rem;
+        letter-spacing: -1px;
+      }
+      .hero h1 em {
+        font-style: normal;
+        color: var(--green);
+      }
+      .hero p {
+        font-size: 1.15rem;
+        color: var(--text-dim);
+        max-width: 560px;
+        margin-bottom: 2.5rem;
+      }
+      .hero-cta {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .btn {
+        padding: 0.65rem 1.5rem;
+        border-radius: 8px;
+        font-family: "Tajawal", sans-serif;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-primary {
+        background: var(--green);
+        color: #0d1117;
+        border: none;
+      }
+      .btn-primary:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--border);
+      }
+      .btn-ghost:hover {
+        border-color: var(--green);
+        color: var(--green);
+      }
+
+      /* TERMINAL WINDOW */
+      .terminal-window {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin-top: 3rem;
+        width: 100%;
+        max-width: 620px;
+        overflow: hidden;
+        text-align: right;
+      }
+      .terminal-bar {
+        background: var(--surface2);
+        padding: 0.6rem 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .terminal-body {
+        padding: 1.25rem 1.5rem;
+        font-family: "Fira Code", monospace;
+        font-size: 0.82rem;
+        line-height: 1.8;
+        text-align: left;
+        direction: ltr;
+      }
+      .t-prompt {
+        color: var(--green);
+      }
+      .t-cmd {
+        color: var(--text);
+      }
+      .t-out {
+        color: var(--text-dim);
+      }
+      .t-dir {
+        color: var(--cyan);
+      }
+      .t-perm {
+        color: var(--yellow);
+      }
+      .t-cursor {
+        display: inline-block;
+        width: 8px;
+        height: 1em;
+        background: var(--green);
+        animation: blink 1s step-end infinite;
+        vertical-align: middle;
+      }
+      @keyframes blink {
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* SECTIONS */
+      section {
+        padding: 5rem 2rem;
+      }
+      .container {
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+
+      .section-label {
+        display: inline-block;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--green);
+        margin-bottom: 0.75rem;
+      }
+      .section-title {
+        font-size: clamp(1.6rem, 4vw, 2.4rem);
+        font-weight: 800;
+        margin-bottom: 1rem;
+      }
+      .section-desc {
+        color: var(--text-dim);
+        font-size: 1.05rem;
+        max-width: 600px;
+        margin-bottom: 3rem;
+      }
+
+      /* MODULES GRID */
+      .modules-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 1.25rem;
+      }
+      .module-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        cursor: pointer;
+        transition:
+          border-color 0.2s,
+          transform 0.2s,
+          box-shadow 0.2s;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+      }
+      .module-card:hover {
+        border-color: var(--green);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(57, 211, 83, 0.08);
+      }
+      .module-num {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--green);
+        font-family: "Fira Code", monospace;
+        margin-bottom: 0.5rem;
+      }
+      .module-title {
+        font-size: 1.1rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+      }
+      .module-desc {
+        font-size: 0.9rem;
+        color: var(--text-dim);
+        line-height: 1.6;
+      }
+      .module-tags {
+        margin-top: 1rem;
+        display: flex;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+      }
+      .tag {
+        font-size: 0.7rem;
+        padding: 0.2rem 0.55rem;
+        border-radius: 4px;
+        font-family: "Fira Code", monospace;
+        background: var(--surface2);
+        color: var(--text-dim);
+        border: 1px solid var(--border);
+      }
+
+      /* CONTENT PANELS */
+      .lesson-panel {
+        display: none;
+        margin-top: 3rem;
+      }
+      .lesson-panel.active {
+        display: block;
+      }
+      .lesson-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+      }
+      .lesson-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: var(--green-dim);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.4rem;
+        flex-shrink: 0;
+      }
+
+      /* CONCEPT CARDS */
+      .concepts-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+      .concept-card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.25rem;
+      }
+      .concept-card h4 {
+        font-size: 0.95rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .concept-card p {
+        font-size: 0.88rem;
+        color: var(--text-dim);
+      }
+
+      /* CODE BLOCK */
+      .code-block {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 1rem 0;
+      }
+      .code-header {
+        background: var(--surface2);
+        padding: 0.5rem 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+        font-size: 0.78rem;
+        color: var(--text-dim);
+      }
+      .code-body {
+        padding: 1rem 1.25rem;
+        font-family: "Fira Code", monospace;
+        font-size: 0.85rem;
+        line-height: 2;
+        direction: ltr;
+        overflow-x: auto;
+      }
+      .cmd {
+        color: var(--cyan);
+      }
+      .arg {
+        color: var(--yellow);
+      }
+      .comment {
+        color: var(--text-muted);
+      }
+      .out {
+        color: var(--green);
+      }
+      .err {
+        color: var(--red);
+      }
+
+      /* TABLE */
+      .data-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+        font-size: 0.88rem;
+      }
+      .data-table th {
+        background: var(--surface2);
+        padding: 0.65rem 1rem;
+        text-align: right;
+        font-weight: 700;
+        color: var(--green);
+        border-bottom: 2px solid var(--border);
+      }
+      .data-table td {
+        padding: 0.6rem 1rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--text-dim);
+      }
+      .data-table td:first-child {
+        color: var(--cyan);
+        font-family: "Fira Code", monospace;
+        font-size: 0.8rem;
+      }
+      .data-table tr:hover td {
+        background: var(--surface2);
+      }
+
+      /* PERM WIDGET */
+      .perm-widget {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin: 1.5rem 0;
+      }
+      .perm-row {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 1rem;
+        flex-wrap: wrap;
+      }
+      .perm-label {
+        font-size: 0.8rem;
+        color: var(--text-dim);
+        width: 60px;
+        text-align: left;
+      }
+      .perm-bits {
+        display: flex;
+        gap: 0.3rem;
+      }
+      .perm-bit {
+        width: 36px;
+        height: 36px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "Fira Code", monospace;
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all 0.15s;
+        user-select: none;
+      }
+      .perm-bit.on {
+        background: var(--green-dim);
+        border-color: var(--green);
+        color: var(--green);
+      }
+      .perm-bit.off {
+        color: var(--text-muted);
+      }
+      .perm-result {
+        margin-top: 1rem;
+        padding: 0.75rem 1rem;
+        background: var(--surface2);
+        border-radius: 8px;
+        font-family: "Fira Code", monospace;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .perm-str {
+        color: var(--yellow);
+        font-size: 1rem;
+        letter-spacing: 0.1em;
+      }
+      .perm-num {
+        color: var(--cyan);
+        font-size: 1.2rem;
+        font-weight: 700;
+      }
+
+      /* DIVIDER */
+      .divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 3rem 0;
+      }
+
+      /* ACCORDION */
+      .accordion {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 1rem 0;
+      }
+      .accordion-item {
+        border-bottom: 1px solid var(--border);
+      }
+      .accordion-item:last-child {
+        border-bottom: none;
+      }
+      .accordion-btn {
+        width: 100%;
+        background: none;
+        border: none;
+        padding: 1rem 1.25rem;
+        text-align: right;
+        color: var(--text);
+        font-family: "Tajawal", sans-serif;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: background 0.15s;
+      }
+      .accordion-btn:hover {
+        background: var(--surface2);
+      }
+      .accordion-btn .arr {
+        transition: transform 0.25s;
+        color: var(--text-dim);
+      }
+      .accordion-btn.open .arr {
+        transform: rotate(90deg);
+      }
+      .accordion-content {
+        display: none;
+        padding: 0 1.25rem 1.25rem;
+        color: var(--text-dim);
+        font-size: 0.9rem;
+        line-height: 1.8;
+      }
+      .accordion-content.show {
+        display: block;
+      }
+
+      /* QUIZ */
+      .quiz-wrap {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.5rem;
+      }
+      .quiz-q {
+        font-weight: 700;
+        margin-bottom: 1rem;
+        font-size: 1rem;
+      }
+      .quiz-opts {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+      .quiz-opt {
+        padding: 0.7rem 1rem;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        cursor: pointer;
+        font-family: "Tajawal", sans-serif;
+        font-size: 0.9rem;
+        color: var(--text);
+        background: none;
+        text-align: right;
+        transition: all 0.15s;
+      }
+      .quiz-opt:hover {
+        border-color: var(--cyan);
+        color: var(--cyan);
+      }
+      .quiz-opt.correct {
+        border-color: var(--green);
+        background: var(--green-dim);
+        color: var(--green);
+      }
+      .quiz-opt.wrong {
+        border-color: var(--red);
+        background: rgba(248, 81, 73, 0.1);
+        color: var(--red);
+      }
+      .quiz-msg {
+        margin-top: 1rem;
+        font-size: 0.9rem;
+        min-height: 1.4em;
+      }
+      .quiz-nav {
+        margin-top: 1.25rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .quiz-progress {
+        font-size: 0.8rem;
+        color: var(--text-dim);
+      }
+
+      /* FOOTER */
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 2rem;
+        text-align: center;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+      footer strong {
+        color: var(--green);
+      }
+
+      /* SCROLL REVEAL */
+      .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.5s,
+          transform 0.5s;
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: none;
+      }
+
+      /* PROGRESS BAR */
+      #progress-bar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 2px;
+        background: var(--green);
+        width: 0%;
+        z-index: 200;
+        transition: width 0.1s;
+      }
+
+      /* BACK BTN */
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: var(--text-dim);
+        cursor: pointer;
+        background: none;
+        border: none;
+        font-family: "Tajawal", sans-serif;
+        font-size: 0.9rem;
+        margin-bottom: 1.5rem;
+        transition: color 0.2s;
+      }
+      .back-btn:hover {
+        color: var(--green);
+      }
+
+      @media (max-width: 600px) {
+        nav {
+          padding: 0 1rem;
+          gap: 0.5rem;
+        }
+        section {
+          padding: 4rem 1rem;
+        }
+        .perm-label {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="progress-bar"></div>
+
+    <nav>
+      <div class="nav-logo">🐧 <span>نظم التشغيل</span> ٢</div>
+      <ul class="nav-links">
+        <li><a href="#modules">المحاضرات</a></li>
+        <li><a href="#commands">الأوامر</a></li>
+        <li><a href="#permissions">الصلاحيات</a></li>
+        <li><a href="#quiz">اختبار</a></li>
+      </ul>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="terminal-badge">
+        <span class="dot r"></span><span class="dot y"></span
+        ><span class="dot g"></span>
+        مادة نظم التشغيل ٢
+      </div>
+      <h1>تعلّم <em>Linux</em><br />من الصفر</h1>
+      <p>
+        دليلك التفاعلي الشامل لمادة نظم التشغيل — من مكونات النظام إلى أوامر
+        Shell والصلاحيات
+      </p>
+      <div class="hero-cta">
+        <a href="#modules" class="btn btn-primary">ابدأ التعلم →</a>
+        <a href="#commands" class="btn btn-ghost">مرجع الأوامر</a>
+      </div>
+      <div class="terminal-window">
+        <div class="terminal-bar">
+          <span class="dot r"></span><span class="dot y"></span
+          ><span class="dot g"></span>
+          <span
+            style="
+              margin-right: auto;
+              font-size: 0.75rem;
+              color: var(--text-muted);
+            "
+            >bash — ~/home/student</span
+          >
+        </div>
+        <div class="terminal-body">
+          <div>
+            <span class="t-prompt">[root@localhost ~]# </span
+            ><span class="t-cmd">ls -la /home/student</span>
+          </div>
+          <div>
+            <span class="t-perm">drwxr-xr-x</span>
+            <span class="t-out"> student student /home/student/</span>
+          </div>
+          <div>
+            <span class="t-perm">-rw-r--r--</span>
+            <span class="t-out"> student student .bashrc</span>
+          </div>
+          <div>
+            <span class="t-perm">drwxr-xr-x</span>
+            <span class="t-dir"> Documents/ Downloads/ Projects/</span>
+          </div>
+          <div style="margin-top: 0.5rem">
+            <span class="t-prompt">[root@localhost ~]# </span
+            ><span class="t-cmd">uname -r</span>
+          </div>
+          <div><span class="t-out">6.1.0-generic</span></div>
+          <div style="margin-top: 0.5rem">
+            <span class="t-prompt">[root@localhost ~]# </span
+            ><span class="t-cursor"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULES -->
+    <section id="modules" style="padding-top: 2rem">
+      <div class="container">
+        <div class="reveal">
+          <span class="section-label">المحاضرات</span>
+          <h2 class="section-title">محتوى المادة</h2>
+          <p class="section-desc">
+            سبع محاضرات تغطي جميع جوانب نظام Linux — اضغط على أي محاضرة لاستعراض
+            تفاصيلها
+          </p>
+        </div>
+
+        <div class="modules-grid reveal">
+          <a class="module-card" onclick="openLesson(1)" href="#lesson-area">
+            <div class="module-num">م ٠١</div>
+            <div class="module-title">مقدمة في Linux</div>
+            <div class="module-desc">
+              مكونات نظام Linux الثلاثة، وظائف الـ Kernel، تسجيل الدخول، وإدارة
+              المستخدمين
+            </div>
+            <div class="module-tags">
+              <span class="tag">Kernel</span><span class="tag">Shell</span
+              ><span class="tag">Login</span>
+            </div>
+          </a>
+          <a class="module-card" onclick="openLesson(2)" href="#lesson-area">
+            <div class="module-num">م ٠٢</div>
+            <div class="module-title">التنقل وإدارة الملفات</div>
+            <div class="module-desc">
+              أوامر cd وmkdir وrmdir وcat، المسار المطلق والنسبي، إنشاء وحذف
+              المجلدات
+            </div>
+            <div class="module-tags">
+              <span class="tag">cd</span><span class="tag">mkdir</span
+              ><span class="tag">cat</span><span class="tag">rmdir</span>
+            </div>
+          </a>
+          <a class="module-card" onclick="openLesson(3)" href="#lesson-area">
+            <div class="module-num">م ٠٣</div>
+            <div class="module-title">Redirection والـ Pipeline</div>
+            <div class="module-desc">
+              إعادة توجيه المدخلات والمخرجات، ربط الأوامر، أمر tee، نسخ ونقل
+              الملفات
+            </div>
+            <div class="module-tags">
+              <span class="tag">&gt;</span><span class="tag">&lt;</span
+              ><span class="tag">|</span><span class="tag">cp</span
+              ><span class="tag">mv</span>
+            </div>
+          </a>
+          <a class="module-card" onclick="openLesson(4)" href="#lesson-area">
+            <div class="module-num">م ٠٤</div>
+            <div class="module-title">الصلاحيات وكلمة المرور</div>
+            <div class="module-desc">
+              نظام chmod بالرموز والأرقام، umask، تصنيفات المستخدمين، تغيير كلمة
+              المرور
+            </div>
+            <div class="module-tags">
+              <span class="tag">chmod</span><span class="tag">umask</span
+              ><span class="tag">passwd</span>
+            </div>
+          </a>
+          <a class="module-card" onclick="openLesson(5)" href="#lesson-area">
+            <div class="module-num">م ٠٥</div>
+            <div class="module-title">أوامر متقدمة</div>
+            <div class="module-desc">
+              الأمر more لعرض الملفات، الفلترة، أوامر wc، البحث في الملفات، الـ
+              alias
+            </div>
+            <div class="module-tags">
+              <span class="tag">more</span><span class="tag">wc</span
+              ><span class="tag">alias</span>
+            </div>
+          </a>
+          <a class="module-card" onclick="openLesson(6)" href="#lesson-area">
+            <div class="module-num">م ٠٦</div>
+            <div class="module-title">ملفات النظام</div>
+            <div class="module-desc">
+              ملف /etc/passwd وبنيته، ملف /etc/shadow وحقوله، إدارة حسابات
+              المستخدمين
+            </div>
+            <div class="module-tags">
+              <span class="tag">/etc/passwd</span
+              ><span class="tag">/etc/shadow</span>
+            </div>
+          </a>
+          <a class="module-card" onclick="openLesson(7)" href="#lesson-area">
+            <div class="module-num">م ٠٧</div>
+            <div class="module-title">إدارة المجموعات</div>
+            <div class="module-desc">
+              ملف /etc/group، إضافة وتعديل المجموعات، ربط المستخدمين بالمجموعات
+            </div>
+            <div class="module-tags">
+              <span class="tag">/etc/group</span
+              ><span class="tag">groupadd</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- LESSON AREA -->
+        <div id="lesson-area">
+          <!-- LESSON 1 -->
+          <div id="lesson-1" class="lesson-panel">
+            <button class="back-btn" onclick="closeLesson()">
+              ← العودة للمحاضرات
+            </button>
+            <div class="lesson-header">
+              <div class="lesson-icon">🐧</div>
+              <div>
+                <div
+                  style="
+                    font-size: 0.8rem;
+                    color: var(--green);
+                    font-weight: 700;
+                  "
+                >
+                  م ٠١
+                </div>
+                <h3 style="font-size: 1.4rem; font-weight: 800">
+                  مقدمة في Linux
+                </h3>
+              </div>
+            </div>
+
+            <h4
+              style="
+                margin-bottom: 1rem;
+                color: var(--text-dim);
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+              "
+            >
+              مكونات نظام Linux
+            </h4>
+            <div class="concepts-grid">
+              <div class="concept-card">
+                <h4>⚙️ Kernel — النواة</h4>
+                <p>
+                  قلب النظام، يتحكم في الذاكرة، العمليات، الأجهزة، وتوفير
+                  الواجهة بين البرامج والعتاد. يدعم multitasking ويدير
+                  communication lines.
+                </p>
+              </div>
+              <div class="concept-card">
+                <h4>🗂️ File System — نظام الملفات</h4>
+                <p>
+                  البنية التنظيمية للمعلومات على القرص. يبدأ من الجذر
+                  <code style="color: var(--cyan)">/</code> ويحتوي دليلاً جذرياً
+                  بأسماء الملفات ومواقعها.
+                </p>
+              </div>
+              <div class="concept-card">
+                <h4>💬 Shell — الصدفة</h4>
+                <p>
+                  واجهة بين المستخدم والنظام. يستقبل الأوامر، يفسرها، يطلب
+                  الموارد من Kernel، وينفذ العمليات.
+                </p>
+              </div>
+            </div>
+
+            <h4
+              style="
+                margin: 2rem 0 1rem;
+                color: var(--text-dim);
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+              "
+            >
+              مزايا Unix/Linux
+            </h4>
+            <div class="concepts-grid">
+              <div class="concept-card">
+                <h4>🔁 Multi-tasking</h4>
+                <p>يتيح تشغيل أكثر من عملية في آنٍ واحد بكفاءة عالية.</p>
+              </div>
+              <div class="concept-card">
+                <h4>👥 Multi-user</h4>
+                <p>
+                  يدعم عدداً كبيراً من المستخدمين على نفس النظام في وقت واحد.
+                </p>
+              </div>
+              <div class="concept-card">
+                <h4>🌐 الشبكات</h4>
+                <p>
+                  دعم متكامل للشبكات،البريد الإلكتروني، والتواصل مع الأجهزة
+                  المختلفة.
+                </p>
+              </div>
+              <div class="concept-card">
+                <h4>🔒 الأمان</h4>
+                <p>
+                  نظام صلاحيات متدرج يحمي الملفات والمجلدات لكل مستخدم ومجموعة.
+                </p>
+              </div>
+            </div>
+
+            <h4
+              style="
+                margin: 2rem 0 1rem;
+                color: var(--text-dim);
+                font-size: 0.85rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
+              "
+            >
+              تسجيل الدخول والخروج
+            </h4>
+            <div class="code-block">
+              <div class="code-header">
+                <span>أوامر الدخول والخروج</span><span>bash</span>
+              </div>
+              <div class="code-body">
+                <div><span class="comment"># الدخول للنظام</span></div>
+                <div>
+                  <span class="cmd">login:</span>
+                  <span class="arg">username</span>
+                </div>
+                <div>
+                  <span class="cmd">Password:</span>
+                  <span class="arg">••••••••</span>
+                </div>
+                <br />
+                <div><span class="comment"># الخروج من الحساب</span></div>
+                <div>
+                  <span class="cmd">exit</span>
+                  <span class="comment"> # أو: logout</span>
+                </div>
+                <div>
+                  <span class="arg">Ctrl+d</span>
+                  <span class="comment"> # اختصار الخروج</span>
+                </div>
+                <br />
+                <div><span class="comment"># شكل المحث (Prompt)</span></div>
+                <div>
+                  <span class="out">[root@localhost home-directory]#</span>
+                </div>
+                <div><span class="comment"> # root = اسم المستخدم</span></div>
+                <div>
+                  <span class="comment"> # localhost = اسم الجهاز</span>
+                </div>
+                <div>
+                  <span class="comment"> # # للـ root | $ للمستخدم العادي</span>
+                </div>
+              </div>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem">أنواع المستخدمين</h4>
+            <table class="data-table">
+              <tr>
+                <th>النوع</th>
+                <th>الوصف</th>
+                <th>الصلاحية</th>
+              </tr>
+              <tr>
+                <td>root / superuser</td>
+                <td>مدير النظام — أعلى صلاحية</td>
+                <td>كاملة</td>
+              </tr>
+              <tr>
+                <td>مستخدم عادي</td>
+                <td>حساب شخصي في /home</td>
+                <td>ملفاته فقط</td>
+              </tr>
+              <tr>
+                <td>مجموعة (Group)</td>
+                <td>مجموعة من المستخدمين بصلاحيات مشتركة</td>
+                <td>موارد المجموعة</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- LESSON 2 -->
+          <div id="lesson-2" class="lesson-panel">
+            <button class="back-btn" onclick="closeLesson()">
+              ← العودة للمحاضرات
+            </button>
+            <div class="lesson-header">
+              <div class="lesson-icon">📁</div>
+              <div>
+                <div
+                  style="
+                    font-size: 0.8rem;
+                    color: var(--green);
+                    font-weight: 700;
+                  "
+                >
+                  م ٠٢
+                </div>
+                <h3 style="font-size: 1.4rem; font-weight: 800">
+                  التنقل وإدارة الملفات
+                </h3>
+              </div>
+            </div>
+
+            <h4 style="margin-bottom: 1rem">المسار المطلق والنسبي</h4>
+            <div class="concepts-grid">
+              <div class="concept-card">
+                <h4>📍 المسار المطلق (Absolute)</h4>
+                <p>
+                  يبدأ دائماً من الجذر
+                  <code style="color: var(--cyan)">/</code> ويمر بجميع المجلدات
+                  حتى الهدف.<br /><code style="color: var(--yellow)"
+                    >cd /home/ali/Y</code
+                  >
+                </p>
+              </div>
+              <div class="concept-card">
+                <h4>🔗 المسار النسبي (Relative)</h4>
+                <p>
+                  يبدأ من الموقع الحالي بدون
+                  <code style="color: var(--cyan)">/</code> في البداية.<br /><code
+                    style="color: var(--yellow)"
+                    >cd Documents/Y</code
+                  >
+                </p>
+              </div>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem">أوامر إدارة المجلدات</h4>
+            <div class="code-block">
+              <div class="code-header">
+                <span>أوامر المجلدات</span><span>bash</span>
+              </div>
+              <div class="code-body">
+                <div>
+                  <span class="comment"># ── التنقل بين المجلدات ──</span>
+                </div>
+                <div>
+                  <span class="cmd">cd</span> <span class="arg">/home/ali</span>
+                  <span class="comment"> # انتقال مطلق</span>
+                </div>
+                <div>
+                  <span class="cmd">cd</span> <span class="arg">Documents</span>
+                  <span class="comment"> # انتقال نسبي</span>
+                </div>
+                <div>
+                  <span class="cmd">cd</span> <span class="arg">..</span>
+                  <span class="comment"> # الذهاب للمجلد الأب</span>
+                </div>
+                <div>
+                  <span class="cmd">cd</span> <span class="arg">~</span>
+                  <span class="comment"> # الذهاب للـ home مباشرة</span>
+                </div>
+                <br />
+                <div><span class="comment"># ── إنشاء المجلدات ──</span></div>
+                <div>
+                  <span class="cmd">mkdir</span> <span class="arg">test</span>
+                  <span class="comment"> # إنشاء مجلد</span>
+                </div>
+                <div>
+                  <span class="cmd">mkdir -p</span>
+                  <span class="arg">X/one/two</span>
+                  <span class="comment"> # إنشاء مجلدات متداخلة</span>
+                </div>
+                <br />
+                <div><span class="comment"># ── حذف المجلدات ──</span></div>
+                <div>
+                  <span class="cmd">rmdir</span> <span class="arg">test</span>
+                  <span class="comment"> # حذف مجلد فارغ</span>
+                </div>
+                <div>
+                  <span class="cmd">rmdir -p</span>
+                  <span class="arg">X/one</span>
+                  <span class="comment">
+                    # حذف المجلد وآباءه إن كانوا فارغين</span
+                  >
+                </div>
+                <div>
+                  <span class="cmd">rm -r</span> <span class="arg">X</span>
+                  <span class="comment"> # حذف المجلد وكل محتوياته</span>
+                </div>
+              </div>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem">أمر cat — إنشاء وعرض الملفات</h4>
+            <div class="code-block">
+              <div class="code-header">
+                <span>أوامر cat</span><span>bash</span>
+              </div>
+              <div class="code-body">
+                <div>
+                  <span class="comment"># إنشاء ملف جديد (Ctrl+d للحفظ)</span>
+                </div>
+                <div>
+                  <span class="cmd">cat</span> >
+                  <span class="arg">myfile.txt</span>
+                </div>
+                <div><span class="out">Hello World</span></div>
+                <div><span class="arg">^D</span></div>
+                <br />
+                <div><span class="comment"># عرض محتوى ملف</span></div>
+                <div>
+                  <span class="cmd">cat</span>
+                  <span class="arg">myfile.txt</span>
+                </div>
+                <br />
+                <div>
+                  <span class="comment"># إضافة (append) لملف موجود</span>
+                </div>
+                <div>
+                  <span class="cmd">cat</span> >>
+                  <span class="arg">myfile.txt</span>
+                </div>
+                <br />
+                <div><span class="comment"># دمج ملفين في ملف ثالث</span></div>
+                <div>
+                  <span class="cmd">cat</span>
+                  <span class="arg">file1 file2</span> >
+                  <span class="arg">merged.txt</span>
+                </div>
+              </div>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem">ملاحظات مهمة على cd</h4>
+            <div class="accordion">
+              <div class="accordion-item">
+                <button class="accordion-btn" onclick="toggleAcc(this)">
+                  ما هو خطأ "bad directory"؟ <span class="arr">›</span>
+                </button>
+                <div class="accordion-content">
+                  يظهر عند محاولة الانتقال لمجلد غير موجود. الحل: التحقق من
+                  كتابة الاسم بشكل صحيح أو استخدام <code>ls</code> لرؤية
+                  المجلدات المتاحة.
+                </div>
+              </div>
+              <div class="accordion-item">
+                <button class="accordion-btn" onclick="toggleAcc(this)">
+                  الفرق بين / و \ ؟ <span class="arr">›</span>
+                </button>
+                <div class="accordion-content">
+                  في Linux يُستخدم <code>/</code> (forward slash) للمسارات. أما
+                  <code>\</code> (backslash) فهو مستخدم في Windows ويُستخدم في
+                  Linux للـ escape.
+                </div>
+              </div>
+              <div class="accordion-item">
+                <button class="accordion-btn" onclick="toggleAcc(this)">
+                  لماذا نستخدم -p مع mkdir؟ <span class="arr">›</span>
+                </button>
+                <div class="accordion-content">
+                  الخيار <code>-p</code> يتيح إنشاء سلسلة من المجلدات المتداخلة
+                  دفعة واحدة. مثلاً <code>mkdir -p A/B/C</code> ينشئ الثلاثة
+                  دفعة واحدة حتى لو لم يكن A موجوداً.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LESSON 3 -->
+          <div id="lesson-3" class="lesson-panel">
+            <button class="back-btn" onclick="closeLesson()">
+              ← العودة للمحاضرات
+            </button>
+            <div class="lesson-header">
+              <div class="lesson-icon">🔀</div>
+              <div>
+                <div
+                  style="
+                    font-size: 0.8rem;
+                    color: var(--green);
+                    font-weight: 700;
+                  "
+                >
+                  م ٠٣
+                </div>
+                <h3 style="font-size: 1.4rem; font-weight: 800">
+                  Redirection والـ Pipeline
+                </h3>
+              </div>
+            </div>
+
+            <div class="concepts-grid">
+              <div class="concept-card">
+                <h4>
+                  📤 إعادة توجيه المخرجات
+                  <code style="color: var(--yellow)">&gt;</code>
+                </h4>
+                <p>
+                  يحوّل مخرجات الأمر من الشاشة إلى ملف. إن وُجد الملف يُحذف
+                  محتواه.
+                </p>
+              </div>
+              <div class="concept-card">
+                <h4>
+                  📥 إعادة توجيه المدخلات
+                  <code style="color: var(--yellow)">&lt;</code>
+                </h4>
+                <p>يستخدم ملفاً كمدخل للأمر بدلاً من لوحة المفاتيح.</p>
+              </div>
+              <div class="concept-card">
+                <h4>
+                  ➕ الإلحاق <code style="color: var(--yellow)">&gt;&gt;</code>
+                </h4>
+                <p>يضيف المخرجات لنهاية الملف دونحذف المحتوى الموجود.</p>
+              </div>
+              <div class="concept-card">
+                <h4>🔗 Pipeline <code style="color: var(--yellow)">|</code></h4>
+                <p>يوصل مخرجات أمر بمدخلات أمر آخر لتكوين سلاسل قوية.</p>
+              </div>
+            </div>
+
+            <div class="code-block">
+              <div class="code-header">
+                <span>أمثلة على Redirection و Pipeline</span><span>bash</span>
+              </div>
+              <div class="code-body">
+                <div><span class="comment"># توجيه المخرجات لملف</span></div>
+                <div>
+                  <span class="cmd">ls -l</span> /etc >
+                  <span class="arg">output.txt</span>
+                </div>
+                <br />
+                <div>
+                  <span class="comment"
+                    ># توجيه الأخطاء (stderr) لملف منفصل</span
+                  >
+                </div>
+                <div>
+                  <span class="cmd">ls -l</span> /etc
+                  <span class="arg">2>error.txt</span>
+                  <span class="arg">1>output.txt</span>
+                </div>
+                <br />
+                <div>
+                  <span class="comment"># إرسال محتوى ملف بالبريد</span>
+                </div>
+                <div>
+                  <span class="cmd">mail</span> ali <
+                  <span class="arg">message.txt</span>
+                </div>
+                <br />
+                <div>
+                  <span class="comment"># ربط ls بـ more عبر Pipeline</span>
+                </div>
+                <div>
+                  <span class="cmd">ls -l</span> | <span class="cmd">more</span>
+                </div>
+                <br />
+                <div>
+                  <span class="comment"># tee: حفظ وعرض في آنٍ واحد</span>
+                </div>
+                <div>
+                  <span class="cmd">ls -l</span> | <span class="cmd">tee</span>
+                  <span class="arg">output.txt</span>
+                </div>
+                <div>
+                  <span class="cmd">ls -l</span> |
+                  <span class="cmd">tee -a</span>
+                  <span class="arg">output.txt</span>
+                  <span class="comment"> # append</span>
+                </div>
+              </div>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem">نسخ ونقل الملفات</h4>
+            <div class="code-block">
+              <div class="code-header">
+                <span>cp و mv</span><span>bash</span>
+              </div>
+              <div class="code-body">
+                <div><span class="comment"># ── نسخ (cp) ──</span></div>
+                <div>
+                  <span class="cmd">cp</span>
+                  <span class="arg">source.txt destination.txt</span>
+                  <span class="comment"> # نسخ ملف</span>
+                </div>
+                <div>
+                  <span class="cmd">cp -R</span>
+                  <span class="arg">dir1/ dir2/</span>
+                  <span class="comment"> # نسخ مجلد كامل</span>
+                </div>
+                <br />
+                <div>
+                  <span class="comment"># ── نقل / إعادة تسمية (mv) ──</span>
+                </div>
+                <div>
+                  <span class="cmd">mv</span>
+                  <span class="arg">oldname.txt newname.txt</span>
+                  <span class="comment"> # إعادة تسمية</span>
+                </div>
+                <div>
+                  <span class="cmd">mv</span>
+                  <span class="arg">file.txt /home/ali/</span>
+                  <span class="comment"> # نقل لمجلد آخر</span>
+                </div>
+                <br />
+                <div>
+                  <span class="comment"># نقل عدة ملفات لمجلد واحد</span>
+                </div>
+                <div>
+                  <span class="cmd">mv</span>
+                  <span class="arg">f1.txt f2.txt /target/dir/</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LESSON 4 -->
+          <div id="lesson-4" class="lesson-panel">
+            <button class="back-btn" onclick="closeLesson()">
+              ← العودة للمحاضرات
+            </button>
+            <div class="lesson-header">
+              <div class="lesson-icon">🔐</div>
+              <div>
+                <div
+                  style="
+                    font-size: 0.8rem;
+                    color: var(--green);
+                    font-weight: 700;
+                  "
+                >
+                  م ٠٤
+                </div>
+                <h3 style="font-size: 1.4rem; font-weight: 800">
+                  الصلاحيات — chmod
+                </h3>
+              </div>
+            </div>
+
+            <div class="concepts-grid">
+              <div class="concept-card">
+                <h4>👤 User (u)</h4>
+                <p>صاحب الملف — المستخدم الذي أنشأه.</p>
+              </div>
+              <div class="concept-card">
+                <h4>👥 Group (g)</h4>
+                <p>المجموعة التي ينتمي إليها الملف.</p>
+              </div>
+              <div class="concept-card">
+                <h4>🌍 Other (o)</h4>
+                <p>بقية المستخدمين الذين ليسوا من المجموعة.</p>
+              </div>
+              <div class="concept-card">
+                <h4>🔤 All (a)</h4>
+                <p>الكل = user + group + other معاً.</p>
+              </div>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem">أنواع الصلاحيات</h4>
+            <table class="data-table">
+              <tr>
+                <th>الصلاحية</th>
+                <th>الرمز</th>
+                <th>للملف</th>
+                <th>للمجلد</th>
+              </tr>
+              <tr>
+                <td>r</td>
+                <td>القراءة — Read</td>
+                <td>عرض المحتوى</td>
+                <td>سرد الملفات</td>
+              </tr>
+              <tr>
+                <td>w</td>
+                <td>الكتابة — Write</td>
+                <td>التعديل</td>
+                <td>إضافة/حذف ملفات</td>
+              </tr>
+              <tr>
+                <td>x</td>
+                <td>التنفيذ — Execute</td>
+                <td>تشغيل البرنامج</td>
+                <td>الدخول للمجلد</td>
+              </tr>
+            </table>
+
+            <h4 style="margin: 2rem 0 1rem">🎮 حاسبة الصلاحيات التفاعلية</h4>
+            <div class="perm-widget">
+              <div
+                style="
+                  font-size: 0.85rem;
+                  color: var(--text-dim);
+                  margin-bottom: 1rem;
+                "
+              >
+                اضغط على أي خانة لتفعيل/إيقاف الصلاحية
+              </div>
+              <div class="perm-row">
+                <span class="perm-label">User</span>
+                <div class="perm-bits" id="u">
+                  <div class="perm-bit on" onclick="toggleBit(this, 'u', 'r')">
+                    r
+                  </div>
+                  <div class="perm-bit on" onclick="toggleBit(this, 'u', 'w')">
+                    w
+                  </div>
+                  <div class="perm-bit on" onclick="toggleBit(this, 'u', 'x')">
+                    x
+                  </div>
+                </div>
+              </div>
+              <div class="perm-row">
+                <span class="perm-label">Group</span>
+                <div class="perm-bits" id="g">
+                  <div class="perm-bit on" onclick="toggleBit(this, 'g', 'r')">
+                    r
+                  </div>
+                  <div class="perm-bit off" onclick="toggleBit(this, 'g', 'w')">
+                    w
+                  </div>
+                  <div class="perm-bit on" onclick="toggleBit(this, 'g', 'x')">
+                    x
+                  </div>
+                </div>
+              </div>
+              <div class="perm-row">
+                <span class="perm-label">Other</span>
+                <div class="perm-bits" id="o">
+                  <div class="perm-bit on" onclick="toggleBit(this, 'o', 'r')">
+                    r
+                  </div>
+                  <div class="perm-bit off" onclick="toggleBit(this, 'o', 'w')">
+                    w
+                  </div>
+                  <div class="perm-bit off" onclick="toggleBit(this, 'o', 'x')">
+                    x
+                  </div>
+                </div>
+              </div>
+              <div class="perm-result">
+                <span>الصلاحية: </span>
+                <span class="perm-str" id="perm-str">rwxr-xr--</span>
+                <span>الرقم: </span>
+                <span class="perm-num" id="perm-num">754</span>
+                <span
+                  style="color: var(--text-dim); font-size: 0.8rem"
+                  id="perm-cmd"
+                  >chmod 754 filename</span
+                >
+              </div>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem">الجدول العددي للصلاحيات</h4>
+            <table class="data-table">
+              <tr>
+                <th>الصلاحية</th>
+                <th>User (×100)</th>
+                <th>Group (×10)</th>
+                <th>Other (×1)</th>
+              </tr>
+              <tr>
+                <td>r — قراءة</td>
+                <td>400</td>
+                <td>40</td>
+                <td>4</td>
+              </tr>
+              <tr>
+                <td>w — كتابة</td>
+                <td>200</td>
+                <td>20</td>
+                <td>2</td>
+              </tr>
+              <tr>
+                <td>x — تنفيذ</td>
+                <td>100</td>
+                <td>10</td>
+                <td>1</td>
+              </tr>
+            </table>
+
+            <div class="code-block">
+              <div class="code-header">
+                <span>أمثلة chmod</span><span>bash</span>
+              </div>
+              <div class="code-body">
+                <div><span class="comment"># بالرموز</span></div>
+                <div>
+                  <span class="cmd">chmod</span>
+                  <span class="arg">u=rwx,g=rx,o=r</span> file.txt
+                </div>
+                <div>
+                  <span class="cmd">chmod</span>
+                  <span class="arg">go-w</span> file.txt
+                  <span class="comment"> # إزالة الكتابة من g و o</span>
+                </div>
+                <div>
+                  <span class="cmd">chmod</span>
+                  <span class="arg">a+x</span> file.txt
+                  <span class="comment"> # إضافة تنفيذ للكل</span>
+                </div>
+                <br />
+                <div><span class="comment"># بالأرقام</span></div>
+                <div>
+                  <span class="cmd">chmod</span>
+                  <span class="arg">755</span> file.txt
+                  <span class="comment"> # rwxr-xr-x</span>
+                </div>
+                <div>
+                  <span class="cmd">chmod</span>
+                  <span class="arg">644</span> file.txt
+                  <span class="comment"> # rw-r--r--</span>
+                </div>
+                <div>
+                  <span class="cmd">chmod</span>
+                  <span class="arg">700</span> file.txt
+                  <span class="comment"> # rwx------</span>
+                </div>
+                <br />
+                <div><span class="comment"># تغيير كلمة المرور</span></div>
+                <div>
+                  <span class="cmd">passwd</span>
+                  <span class="comment">
+                    # تغيير لكلمة مرور المستخدم الحالي</span
+                  >
+                </div>
+                <div>
+                  <span class="cmd">passwd</span>
+                  <span class="arg">username</span>
+                  <span class="comment">
+                    # تغيير كلمة مرور مستخدم آخر (root فقط)</span
+                  >
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LESSON 5 -->
+          <div id="lesson-5" class="lesson-panel">
+            <button class="back-btn" onclick="closeLesson()">
+              ← العودة للمحاضرات
+            </button>
+            <div class="lesson-header">
+              <div class="lesson-icon">🔍</div>
+              <div>
+                <div
+                  style="
+                    font-size: 0.8rem;
+                    color: var(--green);
+                    font-weight: 700;
+                  "
+                >
+                  م ٠٥
+                </div>
+                <h3 style="font-size: 1.4rem; font-weight: 800">
+                  أوامر متقدمة
+                </h3>
+              </div>
+            </div>
+            <h4 style="margin-bottom: 1rem">أمر more — عرض الملفات الطويلة</h4>
+            <div class="code-block">
+              <div class="code-header"><span>more</span><span>bash</span></div>
+              <div class="code-body">
+                <div>
+                  <span class="cmd">more</span>
+                  <span class="arg">filename.txt</span>
+                </div>
+                <br />
+                <div><span class="comment"># أثناء العرض:</span></div>
+                <div>
+                  <span class="arg">Space</span>
+                  <span class="comment">→ صفحة جديدة</span>
+                </div>
+                <div>
+                  <span class="arg">Enter</span>
+                  <span class="comment">→ سطر واحد للأمام</span>
+                </div>
+                <div>
+                  <span class="arg">b</span>
+                  <span class="comment">→ صفحة للخلف</span>
+                </div>
+                <div>
+                  <span class="arg">q</span> <span class="comment">→ خروج</span>
+                </div>
+                <div>
+                  <span class="arg">/كلمة</span>
+                  <span class="comment">→ بحث</span>
+                </div>
+                <div>
+                  <span class="arg">f</span>
+                  <span class="comment">→ إظهار اسم الملف ورقم السطر</span>
+                </div>
+              </div>
+            </div>
+
+            <h4 style="margin: 2rem 0 1rem">أمر wc — عدّ الكلمات والأسطر</h4>
+            <div class="code-block">
+              <div class="code-header"><span>wc</span><span>bash</span></div>
+              <div class="code-body">
+                <div>
+                  <span class="cmd">wc</span> <span class="arg">file.txt</span>
+                  <span class="comment"> # أسطر كلمات أحرف</span>
+                </div>
+                <div>
+                  <span class="cmd">wc -l</span>
+                  <span class="arg">file.txt</span>
+                  <span class="comment"> # عدد الأسطر فقط</span>
+                </div>
+                <div>
+                  <span class="cmd">wc -w</span>
+                  <span class="arg">file.txt</span>
+                  <span class="comment"> # عدد الكلمات فقط</span>
+                </div>
+                <div>
+                  <span class="cmd">wc -c</span>
+                  <span class="arg">file.txt</span>
+                  <span class="comment"> # عدد الأحرف فقط</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LESSON 6 -->
+          <div id="lesson-6" class="lesson-panel">
+            <button class="back-btn" onclick="closeLesson()">
+              ← العودة للمحاضرات
+            </button>
+            <div class="lesson-header">
+              <div class="lesson-icon">📋</div>
+              <div>
+                <div
+                  style="
+                    font-size: 0.8rem;
+                    color: var(--green);
+                    font-weight: 700;
+                  "
+                >
+                  م ٠٦
+                </div>
+                <h3 style="font-size: 1.4rem; font-weight: 800">
+                  ملفات النظام
+                </h3>
+              </div>
+            </div>
+            <h4 style="margin-bottom: 1rem">ملف /etc/passwd</h4>
+            <p
+              style="
+                color: var(--text-dim);
+                margin-bottom: 1rem;
+                font-size: 0.9rem;
+              "
+            >
+              يحتوي معلومات كل مستخدم في النظام. كل سطر = مستخدم واحد، الحقول
+              مفصولة بـ <code>:</code>
+            </p>
+            <div class="code-block">
+              <div class="code-header">
+                <span>بنية /etc/passwd</span><span>format</span>
+              </div>
+              <div class="code-body">
+                <div>
+                  <span class="out"
+                    >username:password:UID:GID:comment:home:shell</span
+                  >
+                </div>
+                <br />
+                <div>
+                  <span class="out">root:x:0:0:root:/root:/bin/bash</span>
+                </div>
+                <div>
+                  <span class="out"
+                    >ali:x:1001:1001:Ali Ahmed:/home/ali:/bin/bash</span
+                  >
+                </div>
+              </div>
+            </div>
+            <table class="data-table" style="margin-top: 1rem">
+              <tr>
+                <th>الحقل</th>
+                <th>المعنى</th>
+              </tr>
+              <tr>
+                <td>username</td>
+                <td>اسم المستخدم</td>
+              </tr>
+              <tr>
+                <td>x</td>
+                <td>كلمة المرور (مشفرة في /etc/shadow)</td>
+              </tr>
+              <tr>
+                <td>UID</td>
+                <td>معرّف المستخدم الرقمي</td>
+              </tr>
+              <tr>
+                <td>GID</td>
+                <td>معرّف المجموعة الرئيسية</td>
+              </tr>
+              <tr>
+                <td>comment</td>
+                <td>وصف / اسم كامل</td>
+              </tr>
+              <tr>
+                <td>home</td>
+                <td>مسار مجلد المستخدم</td>
+              </tr>
+              <tr>
+                <td>shell</td>
+                <td>نوع الـ Shell المستخدم</td>
+              </tr>
+            </table>
+
+            <h4 style="margin: 2rem 0 1rem">
+              ملف /etc/shadow — كلمات المرور المشفرة
+            </h4>
+            <table class="data-table">
+              <tr>
+                <th>الحقل</th>
+                <th>المعنى</th>
+              </tr>
+              <tr>
+                <td>username</td>
+                <td>اسم المستخدم</td>
+              </tr>
+              <tr>
+                <td>encrypted password</td>
+                <td>كلمة المرور مشفرة</td>
+              </tr>
+              <tr>
+                <td>last changed</td>
+                <td>تاريخ آخر تغيير</td>
+              </tr>
+              <tr>
+                <td>min days</td>
+                <td>أقل عدد أيام قبل التغيير</td>
+              </tr>
+              <tr>
+                <td>max days</td>
+                <td>أقصى عدد أيام قبل إجبار التغيير</td>
+              </tr>
+              <tr>
+                <td>warn days</td>
+                <td>أيام التحذير قبل انتهاء الصلاحية</td>
+              </tr>
+              <tr>
+                <td>inactive</td>
+                <td>أيام بعد الانتهاء قبل تعطيل الحساب</td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- LESSON 7 -->
+          <div id="lesson-7" class="lesson-panel">
+            <button class="back-btn" onclick="closeLesson()">
+              ← العودة للمحاضرات
+            </button>
+            <div class="lesson-header">
+              <div class="lesson-icon">👥</div>
+              <div>
+                <div
+                  style="
+                    font-size: 0.8rem;
+                    color: var(--green);
+                    font-weight: 700;
+                  "
+                >
+                  م ٠٧
+                </div>
+                <h3 style="font-size: 1.4rem; font-weight: 800">
+                  إدارة المجموعات
+                </h3>
+              </div>
+            </div>
+            <h4 style="margin-bottom: 1rem">ملف /etc/group</h4>
+            <div class="code-block">
+              <div class="code-header">
+                <span>بنية /etc/group</span><span>format</span>
+              </div>
+              <div class="code-body">
+                <div>
+                  <span class="out">groupname:password:GID:members</span>
+                </div>
+                <br />
+                <div>
+                  <span class="out">students:x:1050:ali,ahmad,sara</span>
+                </div>
+                <div><span class="out">admins:x:1001:root,admin</span></div>
+              </div>
+            </div>
+            <div class="code-block">
+              <div class="code-header">
+                <span>أوامر المجموعات</span><span>bash</span>
+              </div>
+              <div class="code-body">
+                <div>
+                  <span class="cmd">groupadd</span>
+                  <span class="arg">students</span>
+                  <span class="comment"> # إضافة مجموعة</span>
+                </div>
+                <div>
+                  <span class="cmd">groupdel</span>
+                  <span class="arg">students</span>
+                  <span class="comment"> # حذف مجموعة</span>
+                </div>
+                <div>
+                  <span class="cmd">usermod -aG</span>
+                  <span class="arg">students ali</span>
+                  <span class="comment"> # إضافة مستخدم للمجموعة</span>
+                </div>
+                <div>
+                  <span class="cmd">groups</span> <span class="arg">ali</span>
+                  <span class="comment"> # عرض مجموعات مستخدم</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- end lesson-area -->
+      </div>
+    </section>
+
+    <hr class="divider" style="max-width: 1100px; margin: 0 auto" />
+
+    <!-- COMMANDS REFERENCE -->
+    <section id="commands">
+      <div class="container">
+        <div class="reveal">
+          <span class="section-label">مرجع</span>
+          <h2 class="section-title">جدول الأوامر</h2>
+          <p class="section-desc">
+            جميع الأوامر الأساسية التي تحتاجها في مادة نظم التشغيل
+          </p>
+        </div>
+        <table class="data-table reveal">
+          <thead>
+            <tr>
+              <th>الأمر</th>
+              <th>الوظيفة</th>
+              <th>مثال</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>ls</td>
+              <td>سرد محتوى المجلد</td>
+              <td>ls -la /home</td>
+            </tr>
+            <tr>
+              <td>pwd</td>
+              <td>عرض المجلد الحالي</td>
+              <td>pwd</td>
+            </tr>
+            <tr>
+              <td>cd</td>
+              <td>تغيير المجلد</td>
+              <td>cd /home/ali</td>
+            </tr>
+            <tr>
+              <td>mkdir</td>
+              <td>إنشاء مجلد</td>
+              <td>mkdir -p A/B/C</td>
+            </tr>
+            <tr>
+              <td>rmdir</td>
+              <td>حذف مجلد فارغ</td>
+              <td>rmdir test</td>
+            </tr>
+            <tr>
+              <td>rm</td>
+              <td>حذف ملفات/مجلدات</td>
+              <td>rm -r folder</td>
+            </tr>
+            <tr>
+              <td>cat</td>
+              <td>عرض/إنشاء ملف</td>
+              <td>cat > file.txt</td>
+            </tr>
+            <tr>
+              <td>cp</td>
+              <td>نسخ</td>
+              <td>cp -R src/ dst/</td>
+            </tr>
+            <tr>
+              <td>mv</td>
+              <td>نقل / تسمية</td>
+              <td>mv old.txt new.txt</td>
+            </tr>
+            <tr>
+              <td>chmod</td>
+              <td>تغيير الصلاحيات</td>
+              <td>chmod 755 file</td>
+            </tr>
+            <tr>
+              <td>passwd</td>
+              <td>تغيير كلمة المرور</td>
+              <td>passwd</td>
+            </tr>
+            <tr>
+              <td>more</td>
+              <td>عرض ملف صفحة بصفحة</td>
+              <td>more bigfile.txt</td>
+            </tr>
+            <tr>
+              <td>wc</td>
+              <td>عدّ أسطر/كلمات/أحرف</td>
+              <td>wc -l file.txt</td>
+            </tr>
+            <tr>
+              <td>who</td>
+              <td>عرض المتصلين</td>
+              <td>who</td>
+            </tr>
+            <tr>
+              <td>tee</td>
+              <td>عرض وحفظ في آنٍ واحد</td>
+              <td>ls | tee out.txt</td>
+            </tr>
+            <tr>
+              <td>umask</td>
+              <td>قناع الصلاحيات الافتراضي</td>
+              <td>umask 022</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr class="divider" style="max-width: 1100px; margin: 0 auto" />
+
+    <!-- PERMISSIONS SECTION -->
+    <section id="permissions">
+      <div class="container">
+        <div class="reveal">
+          <span class="section-label">صلاحيات</span>
+          <h2 class="section-title">نظام الصلاحيات بعمق</h2>
+        </div>
+        <div class="concepts-grid reveal">
+          <div class="concept-card">
+            <h4>🔢 حساب الرقم</h4>
+            <p>
+              لكل مجموعة ثلاثة بتات: r=4، w=2، x=1. اجمعها للحصول على رقم كل
+              مجموعة.<br /><code style="color: var(--yellow)"
+                >rwx = 4+2+1 = 7</code
+              ><br /><code style="color: var(--yellow)">r-x = 4+0+1 = 5</code>
+            </p>
+          </div>
+          <div class="concept-card">
+            <h4>🎭 أمثلة شائعة</h4>
+            <p>
+              <code style="color: var(--cyan)">755</code> = rwxr-xr-x (برامج)<br /><code
+                style="color: var(--cyan)"
+                >644</code
+              >
+              = rw-r--r-- (ملفات عادية)<br /><code style="color: var(--cyan)"
+                >700</code
+              >
+              = rwx------ (خاص جداً)<br /><code style="color: var(--cyan)"
+                >777</code
+              >
+              = rwxrwxrwx (الكل)
+            </p>
+          </div>
+          <div class="concept-card">
+            <h4>🎭 umask</h4>
+            <p>
+              يطرح من الصلاحية الافتراضية (666 للملفات، 777 للمجلدات).<br />مثال:
+              umask 022 يعطي ملفاً صلاحية 644
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="divider" style="max-width: 1100px; margin: 0 auto" />
+
+    <!-- QUIZ -->
+    <section id="quiz">
+      <div class="container">
+        <div class="reveal">
+          <span class="section-label">تقييم</span>
+          <h2 class="section-title">اختبر نفسك</h2>
+          <p class="section-desc">أسئلة مراجعة لقياس فهمك للمادة</p>
+        </div>
+        <div class="quiz-wrap reveal">
+          <div class="quiz-q" id="q-text"></div>
+          <div class="quiz-opts" id="q-opts"></div>
+          <div class="quiz-msg" id="q-msg"></div>
+          <div class="quiz-nav">
+            <button
+              class="btn btn-ghost"
+              onclick="nextQ()"
+              id="q-next"
+              style="display: none"
+            >
+              السؤال التالي ←
+            </button>
+            <span class="quiz-progress" id="q-prog"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <p>نظم التشغيل ٢ — <strong>Linux</strong> — موقع تعليمي تفاعلي</p>
+      <p style="margin-top: 0.5rem; color: var(--text-muted)">
+        يغطي المحاضرات م١ → م٧
+      </p>
+    </footer>
+
+    <script>
+      // ── PROGRESS BAR ──
+      window.addEventListener("scroll", () => {
+        const p = document.getElementById("progress-bar");
+        const h = document.documentElement;
+        const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+        p.style.width = pct + "%";
+      });
+
+      // ── SCROLL REVEAL ──
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            if (e.isIntersecting) e.target.classList.add("visible");
+          });
+        },
+        { threshold: 0.1 },
+      );
+      document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
+
+      // ── LESSONS ──
+      function openLesson(n) {
+        document
+          .querySelectorAll(".lesson-panel")
+          .forEach((p) => p.classList.remove("active"));
+        document.getElementById("lesson-" + n).classList.add("active");
+        setTimeout(
+          () =>
+            document
+              .getElementById("lesson-area")
+              .scrollIntoView({ behavior: "smooth" }),
+          50,
+        );
+      }
+      function closeLesson() {
+        document
+          .querySelectorAll(".lesson-panel")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .getElementById("modules")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      // ── ACCORDION ──
+      function toggleAcc(btn) {
+        btn.classList.toggle("open");
+        const content = btn.nextElementSibling;
+        content.classList.toggle("show");
+      }
+
+      // ── PERMISSIONS CALCULATOR ──
+      const state = {
+        u: { r: 1, w: 1, x: 1 },
+        g: { r: 1, w: 0, x: 1 },
+        o: { r: 1, w: 0, x: 0 },
+      };
+      const vals = { r: 4, w: 2, x: 1 };
+      function toggleBit(el, group, perm) {
+        state[group][perm] = state[group][perm] ? 0 : 1;
+        el.classList.toggle("on", state[group][perm]);
+        el.classList.toggle("off", !state[group][perm]);
+        updatePerms();
+      }
+      function updatePerms() {
+        const toStr = (g) =>
+          ["r", "w", "x"].map((p) => (state[g][p] ? p : "-")).join("");
+        const toNum = (g) =>
+          ["r", "w", "x"].reduce((s, p) => s + state[g][p] * vals[p], 0);
+        const str = toStr("u") + toStr("g") + toStr("o");
+        const num = "" + toNum("u") + toNum("g") + toNum("o");
+        document.getElementById("perm-str").textContent = str;
+        document.getElementById("perm-num").textContent = num;
+        document.getElementById("perm-cmd").textContent =
+          "chmod " + num + " filename";
+      }
+
+      // ── QUIZ ──
+      const questions = [
+        {
+          q: "ما هو الأمر المستخدم لإنشاء مجلدات متداخلة دفعة واحدة؟",
+          opts: ["mkdir test", "mkdir -p A/B/C", "mkdirs A/B/C", "md -r A/B/C"],
+          ans: 1,
+        },
+        {
+          q: "ما معنى الصلاحية 755؟",
+          opts: ["rwxr-xr-x", "rw-r-xr-x", "rwxrwxr-x", "r-xr-xr-x"],
+          ans: 0,
+        },
+        {
+          q: "أي أمر يُستخدم للتنقل بين المجلدات؟",
+          opts: ["ls", "mv", "cd", "pwd"],
+          ans: 2,
+        },
+        {
+          q: "ما هي الوظيفة الرئيسية للـ Kernel؟",
+          opts: [
+            "عرض الأوامر",
+            "إدارة العمليات والذاكرة والأجهزة",
+            "تنظيم الملفات فقط",
+            "التواصل مع المستخدم",
+          ],
+          ans: 1,
+        },
+        {
+          q: "ما الفرق بين > و >> في Linux؟",
+          opts: [
+            "لا فرق",
+            "> للإدخال و >> للإخراج",
+            "> يحذف الملف ويكتب من جديد، >> يضيف للنهاية",
+            ">> أسرع من >",
+          ],
+          ans: 2,
+        },
+        {
+          q: "ما الأمر للخروج من الـ Shell؟",
+          opts: ["quit", "exit أو logout", "stop", "Ctrl+c"],
+          ans: 1,
+        },
+        {
+          q: "أي ملف يحتوي على معلومات المستخدمين في Linux؟",
+          opts: ["/etc/users", "/etc/passwd", "/home/users", "/sys/users"],
+          ans: 1,
+        },
+        {
+          q: "ما قيمة r في نظام الأرقام للصلاحيات؟",
+          opts: ["1", "2", "4", "8"],
+          ans: 2,
+        },
+        {
+          q: "ما وظيفة أمر tee؟",
+          opts: [
+            "حذف الملفات",
+            "عرض الملفات فقط",
+            "عرض المخرجات وحفظها في ملف معاً",
+            "نسخ الملفات",
+          ],
+          ans: 2,
+        },
+        {
+          q: "ما معنى chmod go-w filename؟",
+          opts: [
+            "إضافة صلاحية الكتابة للكل",
+            "إزالة صلاحية الكتابة من المجموعة والآخرين",
+            "إضافة صلاحية التنفيذ",
+            "حذف الملف",
+          ],
+          ans: 1,
+        },
+      ];
+
+      let cur = 0,
+        answered = false;
+
+      function showQ(i) {
+        answered = false;
+        const q = questions[i];
+        document.getElementById("q-text").textContent = q.q;
+        document.getElementById("q-msg").textContent = "";
+        document.getElementById("q-next").style.display = "none";
+        document.getElementById("q-prog").textContent =
+          `${i + 1} / ${questions.length}`;
+        const opts = document.getElementById("q-opts");
+        opts.innerHTML = "";
+        q.opts.forEach((o, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "quiz-opt";
+          btn.textContent = o;
+          btn.onclick = () => selectQ(idx, q.ans);
+          opts.appendChild(btn);
+        });
+      }
+
+      function selectQ(idx, correct) {
+        if (answered) return;
+        answered = true;
+        const btns = document.querySelectorAll(".quiz-opt");
+        btns[idx].classList.add(idx === correct ? "correct" : "wrong");
+        btns[correct].classList.add("correct");
+        const msg = document.getElementById("q-msg");
+        msg.textContent =
+          idx === correct
+            ? "✅ إجابة صحيحة!"
+            : "❌ إجابة خاطئة. الصحيح: " + questions[cur].opts[correct];
+        msg.style.color = idx === correct ? "var(--green)" : "var(--red)";
+        if (cur < questions.length - 1)
+          document.getElementById("q-next").style.display = "block";
+        else {
+          const fin = document.createElement("div");
+          fin.style.cssText =
+            "margin-top:1rem;color:var(--green);font-weight:700";
+          fin.textContent = "🎉 انتهت الأسئلة! أحسنت.";
+          document.getElementById("q-opts").after(fin);
+        }
+      }
+
+      function nextQ() {
+        cur++;
+        showQ(cur);
+      }
+
+      showQ(0);
+    </script>
+  </body>
+</html>
